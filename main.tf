@@ -7,5 +7,13 @@ resource "aws_ec2_client_vpn_authorization_rule" "ec2_client_vpn_authorization_r
   authorize_all_groups   = each.value.authorize_all_groups
   description            = each.value.description
   region                 = each.value.region
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+    }
+  }
 }
 

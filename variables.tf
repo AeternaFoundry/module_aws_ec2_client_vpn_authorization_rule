@@ -9,6 +9,9 @@ Optional:
     - authorize_all_groups
     - description
     - region
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
 EOT
 
   type = map(object({
@@ -18,7 +21,19 @@ EOT
     authorize_all_groups   = optional(bool)
     description            = optional(string)
     region                 = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+    }))
   }))
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.ec2_client_vpn_authorization_rules : (
+        v.access_group_id == null || (!strcontains(v.access_group_id, ","))
+      )
+    ])
+    error_message = "must not contain any of: ,"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
